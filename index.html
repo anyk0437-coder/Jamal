@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jamal Ahmad - AI & Web Expert</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts (Inter) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap" rel="stylesheet">
+
+    <style>
+        /* Base styles */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0a0a0a; /* Near black */
+            color: #e5e5e5; /* Light gray */
+        }
+
+        /* Cinematic hero gradient */
+        .hero-gradient {
+            background: linear-gradient(135deg, rgba(10, 10, 10, 0.8) 0%, rgba(10, 10, 10, 1) 30%), 
+                        linear-gradient(225deg, rgba(20, 184, 166, 0.2) 50%, rgba(10, 10, 10, 1) 80%);
+            background-size: 200% 200%;
+            animation: gradientBG 15s ease infinite;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Section separator */
+        .section-separator {
+            height: 1px;
+            background: linear-gradient(90deg, rgba(20, 184, 166, 0) 0%, rgba(20, 184, 166, 0.5) 50%, rgba(20, 184, 166, 0) 100%);
+            margin: 4rem auto;
+            width: 80%;
+        }
+
+        /* Fade-in animation on scroll (Re-added) */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+        }
+
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Service card styles */
+        .service-card {
+            background-color: #1a1a1a;
+            border: 1px solid #2a2a2a;
+            transition: all 0.3s ease;
+        }
+        .service-card:hover {
+            transform: translateY(-8px);
+            border-color: #14b8a6; /* Teal accent */
+            box-shadow: 0 10px 25px rgba(20, 184, 166, 0.1);
+        }
+
+        /* Portfolio item overlay */
+        .portfolio-item .overlay {
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            background: rgba(0, 0, 0, 0.7);
+        }
+        .portfolio-item:hover .overlay {
+            opacity: 1;
+        }
+        
+        /* Custom button style */
+        .btn-primary {
+            background-color: #14b8a6; /* Teal */
+            color: #ffffff;
+            transition: all 0.3s ease;
+        }
+        .btn-primary:hover {
+            background-color: #0d9488;
+            box-shadow: 0 4px 15px rgba(20, 184, 166, 0.3);
+            transform: translateY(-2px);
+        }
+        .btn-primary:disabled {
+            background-color: #0d9488;
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+        
+        .btn-secondary {
+            background-color: transparent;
+            color: #14b8a6; /* Teal */
+            border: 1px solid #14b8a6;
+            transition: all 0.3s ease;
+        }
+        .btn-secondary:hover {
+            background-color: rgba(20, 184, 166, 0.1);
+            color: #10e0c8;
+        }
+
+        /* Profession text animation */
+        #professions-list {
+            position: relative;
+            height: 48px; /* Height of one line */
+            overflow: hidden;
+        }
+        .profession-item {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            left: 0;
+            top: 0;
+            opacity: 0;
+            transform: translateY(100%);
+            animation: slide-up 10s infinite;
+        }
+        .profession-item:nth-child(2) { animation-delay: 2s; }
+        .profession-item:nth-child(3) { animation-delay: 4s; }
+        .profession-item:nth-child(4) { animation-delay: 6s; }
+        .profession-item:nth-child(5) { animation-delay: 8s; }
+
+        @keyframes slide-up {
+            0%, 18% {
+                opacity: 0;
+                transform: translateY(100%);
+            }
+            20%, 38% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+            40%, 100% {
+                opacity: 0;
+                transform: translateY(-100%);
+            }
+        }
+
+        /* Error/Success Modal (Re-added) */
+        .modal-backdrop {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+            z-index: 99;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+        .modal-backdrop.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+        .modal-content {
+            background-color: #1a1a1a;
+            padding: 2rem;
+            border-radius: 0.5rem;
+            border: 1px solid #2a2a2a;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            width: 90%;
+            max-width: 500px;
+            transform: scale(0.95);
+            transition: transform 0.3s ease;
+        }
+        .modal-backdrop.visible .modal-content {
+            transform: scale(1);
+        }
+        /* ----- END OF MODAL STYLES ----- */
+
+        /* ----- WHATSAPP BUTTON STYLE ----- */
+        .whatsapp-fab {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            z-index: 40; /* Below header (50) */
+            background-color: #25D366; /* WhatsApp Green */
+            transition: all 0.3s ease;
+        }
+        .whatsapp-fab:hover {
+            background-color: #128C7E; /* Darker Green */
+            transform: scale(1.05) translateY(-3px);
+            box-shadow: 0 8px 20px rgba(37, 211, 102, 0.3);
+        }
+        /* ----- END OF WHATSAPP BUTTON STYLE ----- */
+
+    </style>
+</head>
+<body class="overflow-x-hidden">
+
+    <!-- Header Navigation -->
+    <header class="fixed top-0 left-0 w-full z-50 bg-black bg-opacity-80 backdrop-blur-sm shadow-md shadow-gray-900/50">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <a href="#" class="text-2xl font-bold text-white">
+                JAMAL<span class="text-teal-500">.</span>
+            </a>
+            <!-- Desktop Menu -->
+            <div class="hidden md:flex space-x-6">
+                <a href="#home" class="text-gray-300 hover:text-teal-400 transition duration-300">Home</a>
+                <a href="#services" class="text-gray-300 hover:text-teal-400 transition duration-300">Services</a>
+                <a href="#portfolio" class="text-gray-300 hover:text-teal-400 transition duration-300">Portfolio</a>
+                <a href="#about" class="text-gray-300 hover:text-teal-400 transition duration-300">About</a>
+                <a href="#contact" class="px-5 py-2 btn-secondary rounded-full text-sm font-medium">Contact</a>
+            </div>
+            <!-- Mobile Menu Button -->
+            <div class="md:hidden">
+                <button id="mobile-menu-btn" class="text-white p-2 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-500" aria-label="Toggle menu">
+                    <!-- Hamburger Icon -->
+                    <svg id="menu-icon-open" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" />
+                    </svg>
+                    <!-- Close Icon (hidden by default) -->
+                    <svg id="menu-icon-close" class="h-6 w-6 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+        </nav>
+
+        <!-- Mobile Menu, hidden by default -->
+        <div id="mobile-menu" class="hidden md:hidden absolute top-full left-0 w-full bg-black bg-opacity-95 backdrop-blur-sm shadow-lg">
+            <div class="flex flex-col space-y-4 px-6 py-5">
+                <a href="#home" class="mobile-menu-link text-gray-300 hover:text-teal-400 transition duration-300 text-lg">Home</a>
+                <a href="#services" class="mobile-menu-link text-gray-300 hover:text-teal-400 transition duration-300 text-lg">Services</a>
+                <a href="#portfolio" class="mobile-menu-link text-gray-300 hover:text-teal-400 transition duration-300 text-lg">Portfolio</a>
+                <a href="#about" class="mobile-menu-link text-gray-300 hover:text-teal-400 transition duration-300 text-lg">About</a>
+                <a href="#contact" class="mobile-menu-link px-5 py-2 btn-secondary rounded-full text-sm font-medium text-center">Contact</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section id="home" class="min-h-screen flex items-center justify-center hero-gradient p-6 pt-24 md:pt-16">
+        <div class="container mx-auto text-center">
+            <div class="max-w-4xl mx-auto">
+                <h1 class="text-5xl md:text-7xl lg:text-8xl font-black text-white mb-4 uppercase tracking-tight fade-in" style="animation-delay: 0.2s;">
+                    Jamal Ahmad
+                </h1>
+                <div class="text-2xl md:text-4xl font-bold text-teal-400 mb-8 h-12 relative fade-in" style="animation-delay: 0.4s;">
+                    <div id="professions-list">
+                        <span class="profession-item flex justify-center items-center">AI Expert</span>
+                        <span class="profession-item flex justify-center items-center">WordPress Expert</span>
+                        <span class="profession-item flex justify-center items-center">Web Developer</span>
+                        <span class="profession-item flex justify-center items-center">Graphic Designer</span>
+                        <span class="profession-item flex justify-center items-center">Content Creator</span>
+                    </div>
+                </div>
+                <p class="text-lg md:text-xl text-gray-300 max-w-2xl mx-auto mb-10 fade-in" style="animation-delay: 0.6s;">
+                    Crafting intelligent digital experiences with 4 years of proven expertise. From pixels to code, and from ideas to content.
+                </p>
+                <div class="flex flex-col sm:flex-row justify-center gap-4 fade-in" style="animation-delay: 0.8s;">
+                    <a href="#portfolio" class="px-8 py-4 btn-primary rounded-full font-semibold text-lg">
+                        View My Work
+                    </a>
+                    <a href="#contact" class="px-8 py-4 btn-secondary rounded-full font-semibold text-lg">
+                        Get in Touch
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="py-20 md:py-32">
+        <div class="container mx-auto px-6">
+            <div class="flex flex-col lg:flex-row items-center gap-12 lg:gap-16">
+                <!-- Image Placeholder -->
+                <div class="w-full lg:w-2/5 fade-in">
+                    <div class="w-80 h-80 lg:w-96 lg:h-96 mx-auto rounded-full overflow-hidden shadow-2xl shadow-teal-900/30 border-4 border-gray-800">
+                        <!-- This is your new image! -->
+                        <img src="https://i.ibb.co/gMDzzXc6/IMG-20251030-WA0019.jpg" 
+                             alt="Jamal Ahmad Professional Photo"
+                             class="w-full h-full object-cover"
+                             onerror="this.src='https://placehold.co/600x600/1a1a1a/e5e5e5?text=Profile+Image'">
+                    </div>
+                </div>
+                <!-- Content -->
+                <div class="w-full lg:w-3/5 text-center lg:text-left fade-in" style="animation-delay: 0.2s;">
+                    <h2 class="text-3xl md:text-4xl font-bold text-white mb-4">
+                        About Me
+                    </h2>
+                    <p class="text-lg text-gray-400 mb-6">
+                        Hi, I'm Jamal Ahmad. With over <span class="text-teal-400 font-bold">4 years</span> in the digital industry, I've cultivated a unique blend of technical and creative skills. My passion lies at the intersection of artificial intelligence, web development, and compelling design.
+                    </p>
+                    <p class="text-lg text-gray-400 mb-8">
+                        Whether I'm developing a custom WordPress solution, architecting a complex web application, designing a stunning brand identity, or creating engaging content, my goal is always the same: to deliver exceptional value and tangible results.
+                    </p>
+                    <a href="#contact" class="px-6 py-3 btn-primary rounded-full font-semibold">
+                        Let's Talk
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="section-separator"></div>
+
+    <!-- Services Section -->
+    <section id="services" class="py-20 md:py-32">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-16 max-w-2xl mx-auto">
+                <h2 class="text-3xl md:text-4xl font-bold text-white mb-4 fade-in">My Expertise</h2>
+                <p class="text-lg text-gray-400 fade-in" style="animation-delay: 0.2s;">
+                    A multi-disciplinary approach to solve your most complex digital challenges.
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Service 1: AI Expert -->
+                <div class="service-card p-8 rounded-lg fade-in">
+                    <div class="p-3 bg-teal-900/50 rounded-full w-16 h-16 flex items-center justify-center mb-6 border border-teal-800">
+                        <!-- AI/Brain Icon -->
+                        <svg class="w-8 h-8 text-teal-300" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 3v1.5M4.5 8.25H3m18 0h-1.5M4.5 12H3m18 0h-1.5m-15 3.75H3m18 0h-1.5M8.25 19.5V21M12 3v1.5m0 16.5V21m3.75-18v1.5m0 16.5V21m-7.5 0h7.5M12 15a3 3 0 100-6 3 3 0 000 6z" />
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6h-4.5a1.5 1.5 0 01-1.5-1.5V4.5a6 6 0 00-6 6v3a6 6 0 006 6z" />
+                        </svg>
+                    </div>
+                    <h3 class="text-2xl font-bold text-white mb-3">AI Expert</h3>
+                    <p class="text-gray-400">Implementing machine learning models, NLP, and AI-driven solutions to automate and intelligent processes.</p>
+                </div>
+
+                <!-- Service 2: WordPress Expert -->
+                <div class="service-card p-8 rounded-lg fade-in" style="animation-delay: 0.1s;">
+                    <div class="p-3 bg-teal-900/50 rounded-full w-16 h-16 flex items-center justify-center mb-6 border border-teal-800">
+                        <!-- WordPress Icon -->
+                        <svg class="w-8 h-8 text-teal-300" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24">
+                          <path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zM7.13 12.356c0-.56.12-.96.359-1.2c.24-.24.579-.359 1.02-.359.4 0 .739.1.999.3.26.2.399.5.399 1v4.478c0 .48-.139.86-.4.1.14-.26.28-.4.18-.1.4-.4-.74-.1-1-.3-.26-.2-.4-.5-.4-1V12.356zm4.84 3.198c.4 0 .74-.12 1.02-.36.279-.24.419-.58.419-1.02V9.82c0-.44-.14-.78-.42-1.02-.28-.24-.62-.36-1.02-.36-.4 0-.74.12-1.02.36-.28.24-.42.58-.42 1.02v4.356c0 .44.14.78.42 1.02.28.24.62.36 1.02.36zM15.48 8.44c-.4 0-.74.12-1.02.36-.28.24-.42.58-.42 1.02v1.319c0 .48.14.86.42 1.14.28.28.62.42 1.02.42.4 0 .74-.14 1.02-.42.28-.28.42-.66.42-1.14V9.82c0-.44-.14-.78-.42-1.02-.28-.24-.62-.36-1.02-.36zm-8.8 6.478c-.28-.24-.42-.56-.42-1v-1.02c0-.4.14-.74.42-1.02.28-.28.6-.42.96-.42.4 0 .74.14.96.42.28.28.42.62.42 1.02v1.02c0 .44-.14.76-.42 1-.28.24-.56.36-.96.36-.36 0-.68-.12-.96-.36zm.06-12.718c.52-.4 1.14-.6 1.86-.6.72 0 1.34.2 1.86.6.52.4.78 1 .78 1.8 0 .8-.26 1.4-.78 1.8-.52.4-1.14.6-1.86.6-.72 0-1.34-.2-1.86-.6-.52-.4-.78-1-.78-1.8 0-.8.26-1.4.78-1.8z"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-2xl font-bold text-white mb-3">WordPress Expert</h3>
+                    <p class="text-gray-400">Developing bespoke WordPress themes, custom plugins, and high-performance e-commerce solutions.</p>
+                </div>
+
+                <!-- Service 3: Web Developer -->
+                <div class="service-card p-8 rounded-lg fade-in" style="animation-delay: 0.2s;">
+                    <div class="p-3 bg-teal-900/50 rounded-full w-16 h-16 flex items-center justify-center mb-6 border border-teal-800">
+                        <!-- Code Icon -->
+                        <svg class="w-8 h-8 text-teal-300" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 6.75L22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3l-4.5 16.5" />
+                        </svg>
+                    </div>
+                    <h3 class="text-2xl font-bold text-white mb-3">Web Developer</h3>
+                    <p class="text-gray-400">Building responsive and scalable web applications using modern frameworks (React, Vue, Node.js) and clean code.</p>
+                </div>
+
+                <!-- Service 4: Graphic Designer -->
+                <div class="service-card p-8 rounded-lg fade-in" style="animation-delay: 0.3s;">
+                    <div class="p-3 bg-teal-900/50 rounded-full w-16 h-16 flex items-center justify-center mb-6 border border-teal-800">
+                        <!-- Design/Pen Icon -->
+                        <svg class="w-8 h-8 text-teal-300" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z" />
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 7.125l-8.932 8.931c-.411.411-.96.69-1.558.831l-2.685.8.8-2.685c.14-.598.42-1.147.831-1.558L16.875 4.5m-1.406-1.406L19.5 7.125" />
+                        </svg>
+                    </div>
+                    <h3 class="text-2xl font-bold text-white mb-3">Graphic Designer</h3>
+                    <p class="text-gray-400">Creating memorable brand identities, UI/UX designs, and marketing materials that captivate and convert.</p>
+                </div>
+
+                <!-- Service 5: Content Creator -->
+                <div class="service-card p-8 rounded-lg fade-in" style="animation-delay: 0.4s;">
+                    <div class="p-3 bg-teal-900/50 rounded-full w-16 h-16 flex items-center justify-center mb-6 border border-teal-800">
+                        <!-- Content/Edit Icon -->
+                        <svg class="w-8 h-8 text-teal-300" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.f 4.5 0 011.13-1.897L16.863 4.487zm0 0L19.5 7.125" />
+                        </svg>
+                    </div>
+                    <h3 class="text-2xl font-bold text-white mb-3">Content Creator</h3>
+                    <p class="text-gray-400">Producing high-quality technical blog posts, video tutorials, and social media content that educates and engages.</p>
+                </div>
+                
+                <!-- 4 Years Experience Card -->
+                <div class="service-card p-8 rounded-lg md:col-span-2 lg:col-span-1 bg-teal-900/50 border-teal-800 flex flex-col items-center justify-center text-center fade-in" style="animation-delay: 0.5s;">
+                     <div class="text-6xl font-black text-teal-300 mb-3">4+</div>
+                     <h3 class="text-2xl font-bold text-white mb-2">Years of Experience</h3>
+                     <p class="text-teal-200">Delivering consistent results and innovative solutions across the digital spectrum.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="section-separator"></div>
+
+    <!-- Portfolio Section -->
+    <section id="portfolio" class="py-20 md:py-32">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-16 max-w-2xl mx-auto">
+                <h2 class="text-3xl md:text-4xl font-bold text-white mb-4 fade-in">Featured Work</h2>
+                <p class="text-lg text-gray-400 fade-in" style="animation-delay: 0.2s;">
+                    A selection of projects that showcase my skills in action.
+                </p>
+            </div>
+
+            <!-- Portfolio Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Project 1 -->
+                <a href="#" class="portfolio-item group relative block w-full h-80 rounded-lg overflow-hidden shadow-xl fade-in">
+                    <img src="https://placehold.co/600x400/1e40af/ffffff?text=AI+Analytics+Dashboard" 
+                         alt="AI Analytics Dashboard" 
+                         class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                         onerror="this.src='https://placehold.co/600x400/1e40af/ffffff?text=Project+1'">
+                    <div class="overlay absolute inset-0 flex items-end p-6">
+                        <div>
+                            <span class="inline-block bg-teal-500 text-white text-xs font-semibold px-3 py-1 rounded-full mb-2">AI Expert</span>
+                            <h3 class="text-2xl font-bold text-white">Analytics Dashboard</h3>
+                        </div>
+                    </div>
+                </a>
+                
+                <!-- Project 2 -->
+                <a href="#" class="portfolio-item group relative block w-full h-80 rounded-lg overflow-hidden shadow-xl fade-in" style="animation-delay: 0.1s;">
+                    <img src="https://placehold.co/600x400/065f46/ffffff?text=E-commerce+WordPress+Site" 
+                         alt="E-commerce WordPress Site" 
+                         class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                         onerror="this.src='https://placehold.co/600x400/065f46/ffffff?text=Project+2'">
+                    <div class="overlay absolute inset-0 flex items-end p-6">
+                        <div>
+                            <span class="inline-block bg-blue-500 text-white text-xs font-semibold px-3 py-1 rounded-full mb-2">WordPress Expert</span>
+                            <h3 class="text-2xl font-bold text-white">Bespoke E-commerce</h3>
+                        </div>
+                    </div>
+                </a>
+
+                <!-- Project 3 -->
+                <a href="#" class="portfolio-item group relative block w-full h-80 rounded-lg overflow-hidden shadow-xl fade-in" style="animation-delay: 0.2s;">
+                    <img src="https://placehold.co/600x400/7c2d12/ffffff?text=SaaS+Web+Application" 
+                         alt="SaaS Web Application" 
+                         class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                         onerror="this.src='https://placehold.co/600x400/7c2d12/ffffff?text=Project+3'">
+                    <div class="overlay absolute inset-0 flex items-end p-6">
+                        <div>
+                            <span class="inline-block bg-orange-500 text-white text-xs font-semibold px-3 py-1 rounded-full mb-2">Web Developer</span>
+                            <h3 class="text-2xl font-bold text-white">SaaS Platform</h3>
+                        </div>
+                    </div>
+                </a>
+
+                <!-- Project 4 -->
+                <a href="#" class="portfolio-item group relative block w-full h-80 rounded-lg overflow-hidden shadow-xl fade-in" style="animation-delay: 0.3s;">
+                    <img src="https://placehold.co/600x400/581c87/ffffff?text=Corporate+Branding" 
+                         alt="Corporate Branding" 
+                         class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                         onerror="this.src='https://placehold.co/600x400/581c87/ffffff?text=Project+4'">
+                    <div class="overlay absolute inset-0 flex items-end p-6">
+                        <div>
+                            <span class="inline-block bg-purple-500 text-white text-xs font-semibold px-3 py-1 rounded-full mb-2">Graphic Designer</span>
+                            <h3 class="text-2xl font-bold text-white">Corporate Rebrand</h3>
+                        </div>
+                    </div>
+                </a>
+
+                <!-- Project 5 -->
+                <a href="#" class="portfolio-item group relative block w-full h-80 rounded-lg overflow-hidden shadow-xl fade-in" style="animation-delay: 0.4s;">
+                    <img src="https://placehold.co/600x400/be123c/ffffff?text=Tech+Blog+Content" 
+                         alt="Tech Blog Content" 
+                         class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                         onerror="this.src='https://placehold.co/600x400/be123c/ffffff?text=Project+5'">
+                    <div class="overlay absolute inset-0 flex items-end p-6">
+                        <div>
+                            <span class="inline-block bg-pink-500 text-white text-xs font-semibold px-3 py-1 rounded-full mb-2">Content Creator</span>
+                            <h3 class="text-2xl font-bold text-white">Tech Blog Series</h3>
+                        </div>
+                    </div>
+                </a>
+
+                <!-- Project 6 -->
+                <a href="#" class="portfolio-item group relative block w-full h-80 rounded-lg overflow-hidden shadow-xl fade-in" style="animation-delay: 0.5s;">
+                    <img src="https://placehold.co/600x400/047857/ffffff?text=Custom+Web+App" 
+                         alt="Custom Web App" 
+                         class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                         onerror="this.src='https://placehold.co/600x400/047857/ffffff?text=Project+6'">
+                    <div class="overlay absolute inset-0 flex items-end p-6">
+                        <div>
+                            <span class="inline-block bg-emerald-500 text-white text-xs font-semibold px-3 py-1 rounded-full mb-2">Full Stack</span>
+                            <h3 class="text-2xl font-bold text-white">Data Visualization Tool</h3>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Contact Section -->
+    <section id="contact" class="py-20 md:py-32 bg-gray-900/50">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-16 max-w-2xl mx-auto">
+                <h2 class="text-3xl md:text-4xl font-bold text-white mb-4 fade-in">Let's Build Something
+                    <br>
+                    <span class="text-teal-400">Together</span>
+                </h2>
+                <p class="text-lg text-gray-400 fade-in" style="animation-delay: 0.2s;">
+                    Have a project in mind or just want to say hi? My inbox is always open.
+                </p>
+            </div>
+
+            <div class="max-w-2xl mx-auto">
+                <h3 class="text-3xl font-bold text-white mb-8 text-center fade-in">
+                    Send Me a Message
+                </h3>
+                
+                <form id="contact-form" action="https://formspree.io/f/mkgpzqvl" method="POST" class="space-y-6 fade-in">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label for="name" class="block text-sm font-medium text-gray-300 mb-2">Your Name</label>
+                            <input type="text" id="name" name="name" class="w-full px-4 py-3 rounded-lg bg-gray-800 border border-gray-700 text-white focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500" placeholder="Jamal Ahmad" required>
+                        </div>
+                        <div>
+                            <label for="email" class="block text-sm font-medium text-gray-300 mb-2">Your Email</label>
+                            <input type="email" id="email" name="email" class="w-full px-4 py-3 rounded-lg bg-gray-800 border border-gray-700 text-white focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500" placeholder="hello@example.com" required>
+                        </div>
+                    </div>
+                    <div>
+                        <label for="subject" class="block text-sm font-medium text-gray-300 mb-2">Subject</label>
+                        <input type="text" id="subject" name="subject" class="w-full px-4 py-3 rounded-lg bg-gray-800 border border-gray-700 text-white focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500" placeholder="Project Inquiry" required>
+                    </div>
+                    <div>
+                        <label for="message" class="block text-sm font-medium text-gray-300 mb-2">Message</label>
+                        <textarea id="message" name="message" rows="5" class="w-full px-4 py-3 rounded-lg bg-gray-800 border border-gray-700 text-white focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500" placeholder="Tell me more about your project..." required></textarea>
+                    </div>
+                    <div class="text-center">
+                        <button type="submit" class="px-10 py-4 btn-primary rounded-full font-semibold text-lg">
+                            Send Message
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-12 bg-black">
+        <div class="container mx-auto px-6 text-center">
+            <!-- Social Icons -->
+            <div class="flex justify-center space-x-6 mb-6">
+                <a href="#" class="text-gray-500 hover:text-teal-400 transition-colors duration-300">
+                    <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path fill-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.009-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.026 2.747-1.026.546 1.379.202 2.398.1 2.65.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.523 2 12 2z" clip-rule="evenodd" />
+                    </svg>
+                </a>
+                <a href="#" class="text-gray-500 hover:text-teal-400 transition-colors duration-300">
+                    <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M8.29 20.251c7.547 0 11.675-6.253 11.675-11.675 0-.178 0-.355-.012-.53A8.348 8.348 0 0022 5.92a8.19 8.19 0 01-2.357.646 4.118 4.118 0 001.804-2.27 8.224 8.224 0 01-2.605.996 4.107 4.107 0 00-6.993 3.743 11.65 11.65 0 01-8.457-4.287 4.106 4.106 0 001.27 5.477A4.072 4.072 0 012.8 9.713v.052a4.105 4.105 0 003.292 4.022 4.095 4.095 0 01-1.853.07 4.108 4.108 0 003.834 2.85A8.233 8.233 0 012 18.407a11.616 11.616 0 006.29 1.84" />
+                    </svg>
+                </a>
+                <a href="#" class="text-gray-500 hover:text-teal-400 transition-colors duration-300">
+                    <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path fill-rule="evenodd" d="M19.117 2H4.883C3.282 2 2 3.282 2 4.883v14.234C2 20.718 3.282 22 4.883 22h14.234C20.718 22 22 20.718 22 19.117V4.883C22 3.282 20.718 2 19.117 2zM8.7 17.9H6.4V9H8.7v8.9zM7.5 7.9c-1 0-1.7-.7-1.7-1.7s.7-1.7 1.7-1.7 1.7.7 1.7 1.7-.7 1.7-1.7 1.7zM17.9 17.9h-2.3v-4.4c0-1.1-.4-1.8-1.3-1.8-1.1 0-1.5.8-1.5 1.8v4.4H10.4V9h2.3v1c.3-.6 1.1-1.2 2.1-1.2 2.2 0 2.8 1.5 2.8 3.4v5.7z" clip-rule="evenodd" />
+                    </svg>
+                </a>
+            </div>
+            <p class="text-gray-500">&copy; 2025 Jamal Ahmad. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- ----- ERROR MODAL (Re-added) ----- -->
+    <div id="error-modal" class="modal-backdrop">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold text-red-400">Error</h3>
+                <button id="close-modal-btn" class="text-gray-500 hover:text-white">&times;</button>
+            </div>
+            <p id="error-message" class="text-gray-300">An unknown error occurred. Please try again.</p>
+            <div class="text-right mt-6">
+                <button id="close-modal-btn-2" class="px-5 py-2 btn-secondary rounded-full text-sm font-medium">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+    <!-- ----- END OF ERROR MODAL ----- -->
+
+    <!-- ----- SUCCESS MODAL (Re-added) ----- -->
+    <div id="success-modal" class="modal-backdrop">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold text-teal-400">Message Sent!</h3>
+                <button id="close-success-modal-btn" class="text-gray-500 hover:text-white">&times;</button>
+            </div>
+            <p class="text-gray-300">Thank you for reaching out. I'll get back to you soon!</p>
+            <div class="text-right mt-6">
+                <button id="close-success-modal-btn-2" class="px-5 py-2 btn-primary rounded-full text-sm font-medium">
+                    Great!
+                </button>
+            </div>
+        </div>
+    </div>
+    <!-- ----- END OF SUCCESS MODAL ----- -->
+
+    <!-- ----- WHATSAPP FLOATING BUTTON ----- -->
+    <a href="https://wa.me/923419347950" 
+       target="_blank" 
+       rel="noopener noreferrer" 
+       title="Chat on WhatsApp"
+       class="whatsapp-fab p-4 rounded-full shadow-lg">
+        <!-- WhatsApp Icon SVG -->
+        <svg class="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12.04 2C6.58 2 2.13 6.45 2.13 12c0 1.78.46 3.45 1.25 4.9L2 22l5.3-1.38c1.37.71 2.92 1.13 4.55 1.13h.1c5.46 0 9.9-4.45 9.9-9.9S17.6 2 12.04 2zM17.6 15.6c-.3-.15-1.76-.87-2.04-1-.27-.12-.47-.15-.67.15-.2.3-.77 1-.95 1.17-.18.18-.36.2-.67.06-.3-.15-1.28-.47-2.44-1.5-.9- .8-1.5-1.85-1.7-2.18-.2-.3.0-.46.13-.6.12-.12.27-.3.4-.45.13-.15.18-.25.28-.42.1-.18.05-.33-.02-.48-.08-.15-.67-1.62-.92-2.22-.24-.58-.5-.5-.68-.5-.17 0-.37 0-.57.0s-.52.23-.8.5c-.28.28-1.07 1.05-1.07 2.55s1.1 2.97 1.23 3.17c.13.2 2.1 3.2 5.1 4.5.7.3 1.2.4 1.6.5.7.2 1.3.1 1.8-.1.5-.2 1.75-.72 2-1.42.24-.7.24-1.3.17-1.45-.07-.13-.27-.2-.57-.35z"/>
+        </svg>
+    </a>
+    <!-- ----- END OF WHATSAPP BUTTON ----- -->
+
+
+    <!-- JAVASCRIPT RE-ADDED BELOW -->
+    <script>
+        // Simple scroll-in-view animation
+        document.addEventListener('DOMContentLoaded', () => {
+            const observerOptions = {
+                root: null,
+                rootMargin: '0px',
+                threshold: 0.1
+            };
+
+            const observer = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, observerOptions);
+
+            const elements = document.querySelectorAll('.fade-in');
+            elements.forEach(el => observer.observe(el));
+
+
+            // ----- JAVASCRIPT FOR MOBILE MENU -----
+            const menuBtn = document.getElementById('mobile-menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+            const iconOpen = document.getElementById('menu-icon-open');
+            const iconClose = document.getElementById('menu-icon-close');
+            const menuLinks = document.querySelectorAll('.mobile-menu-link');
+
+            if (menuBtn && mobileMenu && iconOpen && iconClose) {
+                menuBtn.addEventListener('click', () => {
+                    mobileMenu.classList.toggle('hidden');
+                    iconOpen.classList.toggle('hidden');
+                    iconClose.classList.toggle('hidden');
+                });
+
+                // Close menu when a link is clicked
+                menuLinks.forEach(link => {
+                    link.addEventListener('click', () => {
+                        mobileMenu.classList.add('hidden');
+                        iconOpen.classList.remove('hidden');
+                        iconClose.classList.add('hidden');
+                    });
+                });
+            }
+            // ----- END OF JAVASCRIPT FOR MOBILE MENU -----
+        });
+
+        // ----- JAVASCRIPT FOR MODALS (Used by Contact Form) -----
+        const errorModal = document.getElementById('error-modal');
+        const errorMessage = document.getElementById('error-message');
+        const closeModalBtns = [document.getElementById('close-modal-btn'), document.getElementById('close-modal-btn-2')];
+
+        // Show/Hide Modal Functions
+        function showModal(message) {
+            errorMessage.textContent = message;
+            errorModal.classList.add('visible');
+        }
+
+        function hideModal() {
+            errorModal.classList.remove('visible');
+        }
+
+        closeModalBtns.forEach(btn => btn.addEventListener('click', hideModal));
+        errorModal.addEventListener('click', (e) => {
+            if (e.target === errorModal) {
+                hideModal();
+            }
+        });
+
+        // ----- JAVASCRIPT FOR CONTACT FORM (FORM SPREE) -----
+        const contactForm = document.getElementById('contact-form');
+        const submitButton = contactForm.querySelector('button[type="submit"]');
+        const originalButtonText = submitButton.innerHTML;
+
+        // Success Modal Elements
+        const successModal = document.getElementById('success-modal');
+        const closeSuccessModalBtns = [document.getElementById('close-success-modal-btn'), document.getElementById('close-success-modal-btn-2')];
+
+        function showSuccessModal() {
+            successModal.classList.add('visible');
+        }
+
+        function hideSuccessModal() {
+            successModal.classList.remove('visible');
+        }
+
+        closeSuccessModalBtns.forEach(btn => btn.addEventListener('click', hideSuccessModal));
+        successModal.addEventListener('click', (e) => {
+            if (e.target === successModal) {
+                hideSuccessModal();
+            }
+        });
+
+
+        if (contactForm) {
+            contactForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                
+                submitButton.disabled = true;
+                submitButton.innerHTML = `
+                    <svg class="animate-spin h-5 w-5 text-white mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                `;
+
+                const formData = new FormData(contactForm);
+                
+                try {
+                    const response = await fetch(contactForm.action, {
+                        method: contactForm.method,
+                        body: formData,
+                        headers: {
+                            'Accept': 'application/json'
+                        }
+                    });
+
+                    if (response.ok) {
+                        showSuccessModal();
+                        contactForm.reset();
+                    } else {
+                        const data = await response.json();
+                        if (data.errors) {
+                            showModal(data.errors.map(err => err.message).join(', '));
+                        } else {
+                            showModal('An unknown error occurred. Please try again.');
+                        }
+                    }
+                } catch (error) {
+                    console.error('Form submission error:', error);
+                    showModal('Could not send message. Please check your internet connection.');
+                } finally {
+                    submitButton.disabled = false;
+                    submitButton.innerHTML = originalButtonText;
+                }
+            });
+        }
+        // ----- END OF NEW JAVASCRIPT -----
+
+    </script>
+</body>
+</html>
+
